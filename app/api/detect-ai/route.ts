@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 
-const DETECTGPT_SERVICE_URL = process.env.DETECTGPT_SERVICE_URL || "https://simple-detectgpt-3mrk1v55n-madhuxx24-8951s-projects.vercel.app"
+const DETECTGPT_API_URL = process.env.DETECTGPT_API_URL
+const LEGACY_DETECTGPT_API_URL = process.env.DETECTGPT_SERVICE_URL
+  ? `${process.env.DETECTGPT_SERVICE_URL.replace(/\/+$/, "")}/api/detect`
+  : undefined
 
 // Strip HTML tags and extract prose text
 function stripHtmlAndCode(text: string): string {
@@ -51,6 +54,9 @@ export async function POST(req: NextRequest) {
     let method = "Local Heuristic Analysis"
 
     try {
+      if (!DETECTGPT_API_URL && !LEGACY_DETECTGPT_API_URL) {
+        throw new Error("DETECTGPT_API_URL is not configured")
+      }
       const externalAnalysis = await analyzeWithDetectGPT(cleanedText, previousText)
       console.log(`External analysis: AI=${externalAnalysis.aiLikelihood}%`)
 
@@ -122,9 +128,9 @@ export async function POST(req: NextRequest) {
 }
 
 async function analyzeWithDetectGPT(text: string, previousText?: string) {
-  // console.log(`Calling DetectGPT service at: ${DETECTGPT_SERVICE_URL}/api/detect`)
+  // DETECTGPT_API_URL is the complete endpoint URL, including its path.
 
-  const response = await fetch(`${DETECTGPT_SERVICE_URL}/api/detect`, {
+  const response = await fetch(DETECTGPT_API_URL || LEGACY_DETECTGPT_API_URL!, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

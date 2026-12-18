@@ -6,8 +6,9 @@ import prisma from "@/lib/prisma"
 // GET single assignment
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     const session = await getServerSession(authOptions)
     
@@ -15,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const assignmentId = params.id
+    const assignmentId = id
     const facultyEmail = session.user.email
     
     const faculty = await prisma.faculty.findUnique({
@@ -70,8 +71,9 @@ export async function GET(
 // PUT update assignment
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     const session = await getServerSession(authOptions)
     
@@ -79,7 +81,7 @@ export async function PUT(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const assignmentId = params.id
+    const assignmentId = id
     const facultyEmail = session.user.email
     
     const faculty = await prisma.faculty.findUnique({
@@ -147,8 +149,9 @@ export async function PUT(
 // DELETE assignment
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     const session = await getServerSession(authOptions)
     
@@ -156,7 +159,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const assignmentId = params.id
+    const assignmentId = id
     const facultyEmail = session.user.email
     
     const faculty = await prisma.faculty.findUnique({

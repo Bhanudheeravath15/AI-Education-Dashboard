@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 
+const DETECTGPT_API_URL = process.env.DETECTGPT_API_URL
+const LEGACY_DETECTGPT_API_URL = process.env.DETECTGPT_SERVICE_URL
+  ? `${process.env.DETECTGPT_SERVICE_URL.replace(/\/+$/, "")}/detect`
+  : undefined
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -52,10 +57,9 @@ export async function POST(req: NextRequest) {
       const useDetectGPT = sentenceWords <= 150
 
       // Try DetectGPT service first (for reasonable length sentences)
-      if (useDetectGPT) {
+      if (useDetectGPT && (DETECTGPT_API_URL || LEGACY_DETECTGPT_API_URL)) {
         try {
-          const detectGPTUrl = process.env.DETECTGPT_SERVICE_URL || "http://localhost:8000"
-          const response = await fetch(`${detectGPTUrl}/detect`, {
+          const response = await fetch(DETECTGPT_API_URL || LEGACY_DETECTGPT_API_URL!, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: sentence }),

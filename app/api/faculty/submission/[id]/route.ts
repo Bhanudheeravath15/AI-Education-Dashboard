@@ -5,8 +5,9 @@ import prisma from "@/lib/prisma"
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   try {
     const session = await getServerSession(authOptions)
     
@@ -14,7 +15,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const submissionId = params.id
+    const submissionId = id
 
     // Fetch submission with all related data
     const submission = await prisma.submission.findUnique({

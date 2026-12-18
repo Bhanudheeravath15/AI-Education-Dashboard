@@ -5,8 +5,9 @@ import prisma from "@/lib/prisma"
 
 export async function GET(
   request: Request,
-  { params }: { params: { assignmentId: string } }
+  { params }: { params: Promise<{ assignmentId: string }> }
 ) {
+  const { assignmentId } = await params
   try {
     const session = await getServerSession(authOptions)
 
@@ -27,7 +28,7 @@ export async function GET(
     // Find submission for this assignment and student
     const submission = await prisma.submission.findFirst({
       where: {
-        assignmentId: params.assignmentId,
+        assignmentId,
         studentId: student.studentId
       },
       include: {

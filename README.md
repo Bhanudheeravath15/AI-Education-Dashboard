@@ -104,12 +104,7 @@ ai-edu-dashboard/
 
 ### Architecture
 
-This application uses a **dual-server architecture**:
-
-1. **Next.js Server (Port 3000)**: Frontend, API routes, database operations
-2. **Python AI Detection Service (Port 8000)**: DetectGPT-based AI content detection using GPT-2 perplexity scores
-
-**Both servers must run concurrently. There is no fallback detection method.**
+The Next.js app serves the interface, API routes, authentication, and database operations. The Python DetectGPT service can be run separately for model-based analysis; if it is not configured, the app uses its built-in heuristic fallback for AI detection.
 
 ## 📊 Features
 
@@ -127,26 +122,13 @@ This application uses a **dual-server architecture**:
 
 ## 🔐 Environment Variables
 
-Create a `.env` file with:
+Copy `.env.example` to `.env` for local development. For Vercel, add production values under **Project Settings → Environment Variables**. `DETECTGPT_API_URL` is optional; set it to the full URL of a compatible detection endpoint if you deploy one.
 
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/ai_education_db"
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-secret-here"
-OPENAI_API_KEY="sk-your-key-here"
-```
+See [Vercel deployment setup](VERCEL_DEPLOYMENT.md) for the deployment steps.
 
-## 📝 Default Login Credentials
+## Accounts
 
-After seeding, use:
-
-**Student:**
-- Email: `student@university.edu`
-- Password: `password123`
-
-**Faculty:**
-- Email: `faculty@university.edu`
-- Password: `password123`
+The deployed app has no default accounts. Create or provision accounts using the signup flow and your database setup; do not deploy shared sample passwords.
 
 ## 🎨 Design System
 
